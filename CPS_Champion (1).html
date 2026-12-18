@@ -1,0 +1,342 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CPS Champion | Ultimate Click Arena</title>
+<style>
+:root {
+  --bg:#080811; --panel:#111120; --cyan:#00eaff;
+  --pink:#ff28c9; --purple:#923cff; --green:#00ff99;
+  --text:#f5f5ff; --muted:#9292ad;
+}
+* {box-sizing:border-box}
+body {
+  margin:0;background:var(--bg);color:var(--text);
+  font-family:Arial,sans-serif;
+  background-image:radial-gradient(circle at 15% 10%,#241044 0,transparent 35%),
+  radial-gradient(circle at 90% 80%,#092c3c 0,transparent 35%);
+  min-height:100vh;
+}
+header {
+  padding:22px 5%;display:flex;justify-content:space-between;
+  align-items:center;flex-wrap:wrap;gap:12px;
+  border-bottom:1px solid #292940;
+}
+.logo {font-size:25px;font-weight:900;letter-spacing:1px}
+.logo span {color:var(--cyan);text-shadow:0 0 15px var(--cyan)}
+nav {display:flex;gap:9px;flex-wrap:wrap}
+button, input, select {font:inherit}
+.navbtn,.smallbtn {
+  background:#19192a;color:white;border:1px solid #393951;
+  border-radius:9px;padding:10px 14px;cursor:pointer;
+}
+.navbtn:hover,.smallbtn:hover {border-color:var(--cyan);color:var(--cyan)}
+main {max-width:1150px;margin:auto;padding:25px 18px}
+.hero {text-align:center;padding:25px 0}
+.hero h1 {font-size:clamp(34px,7vw,65px);margin:5px;
+  background:linear-gradient(90deg,var(--cyan),var(--pink),var(--purple));
+  background-clip:text;color:transparent}
+.hero p {color:var(--muted)}
+.panel {
+  background:rgba(17,17,32,.94);border:1px solid #303047;
+  border-radius:16px;padding:20px;margin-bottom:20px;
+  box-shadow:0 0 25px #0007;
+}
+.stats {display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+.stat {background:#19192b;padding:15px;border-radius:12px;text-align:center}
+.stat strong {display:block;font-size:26px;color:var(--cyan);margin-top:7px}
+.stat small {color:var(--muted)}
+h2 {font-size:21px}
+input,select {
+  background:#090914;color:white;border:1px solid #393951;
+  padding:12px;border-radius:9px;max-width:100%;
+}
+.controls {display:flex;gap:10px;flex-wrap:wrap}
+.games {display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:12px}
+.game {
+  background:#19192b;border:1px solid #33334b;border-radius:12px;
+  padding:15px;text-align:left;color:white;cursor:pointer;
+  min-height:85px;transition:.2s;
+}
+.game:hover {border-color:var(--pink);transform:translateY(-3px);box-shadow:0 0 15px #ff28c933}
+.game.active {border-color:var(--cyan);background:#092633}
+.game small {display:block;color:var(--muted);margin-top:7px}
+.arena {text-align:center}
+.big {font-size:clamp(38px,9vw,70px);font-weight:900;color:var(--cyan);text-shadow:0 0 20px #00eaff66}
+.clickarea {
+  width:100%;min-height:190px;margin:16px 0;
+  background:linear-gradient(135deg,#17172c,#24113b);
+  border:2px solid var(--purple);border-radius:16px;
+  color:white;font-size:24px;font-weight:bold;cursor:pointer;
+  touch-action:manipulation;
+}
+.clickarea:active {transform:scale(.99);background:#302052}
+.clickarea:disabled {opacity:.55;cursor:not-allowed}
+.primary {
+  background:linear-gradient(90deg,#00bde9,#9d35ff,#ed28b8);
+  color:white;border:0;padding:14px 25px;border-radius:10px;
+  font-weight:bold;cursor:pointer;
+}
+.primary:hover {filter:brightness(1.2)}
+.hidden {display:none}
+.bar {height:9px;background:#292940;border-radius:9px;overflow:hidden;margin-top:12px}
+.bar div {height:100%;background:linear-gradient(90deg,var(--cyan),var(--pink));width:0%}
+#result {color:var(--green);font-size:22px;font-weight:bold;margin:15px}
+footer {text-align:center;color:var(--muted);padding:25px}
+@media(max-width:600px) {
+  header {justify-content:center}
+  .stats {grid-template-columns:repeat(2,1fr)}
+  main {padding:15px 12px}
+}
+</style>
+</head>
+<body>
+<header>
+  <div class="logo">⚡ CPS <span>CHAMPION</span></div>
+  <nav>
+    <button class="navbtn" onclick="showPage('home')">Home</button>
+    <button class="navbtn" onclick="showPage('games')">40 Games</button>
+    <button class="navbtn" onclick="showPage('stats')">Statistics</button>
+  </nav>
+</header>
+
+<main>
+<section id="home">
+  <div class="hero">
+    <h1>CLICK. COMPETE. CONQUER.</h1>
+    <p>Welcome to the ultimate clicking arena.</p>
+  </div>
+  <div class="panel">
+    <h2>👤 Player Profile</h2>
+    <div class="controls">
+      <input id="playerName" placeholder="Enter your player name" maxlength="20">
+      <button class="primary" onclick="saveName()">Save Name</button>
+    </div>
+    <p id="welcome">Welcome, Champion!</p>
+  </div>
+  <div class="stats">
+    <div class="stat"><small>BEST CPS</small><strong id="best">0</strong></div>
+    <div class="stat"><small>TOTAL CLICKS</small><strong id="total">0</strong></div>
+    <div class="stat"><small>PLAYER LEVEL</small><strong id="level">1</strong></div>
+    <div class="stat"><small>XP</small><strong id="xp">0</strong></div>
+  </div>
+  <div class="panel" style="margin-top:20px">
+    <h2>🏆 Your Progress</h2>
+    <p id="achievement">First click: waiting for you!</p>
+    <div class="bar"><div id="xpbar"></div></div>
+    <p style="color:var(--muted)">Complete challenges to earn XP and improve your records.</p>
+    <button class="primary" onclick="showPage('games')">PLAY NOW →</button>
+  </div>
+</section>
+
+<section id="games" class="hidden">
+  <div class="hero"><h1>GAME ARENA</h1><p>Choose your challenge and beat your record.</p></div>
+  <div class="panel">
+    <div class="controls">
+      <input id="search" placeholder="Search challenges..." oninput="renderGames()">
+      <select id="category" onchange="renderGames()">
+        <option value="all">All challenges</option>
+        <option value="Time">Timed tests</option>
+        <option value="Skill">Skill tests</option>
+        <option value="Target">Click targets</option>
+        <option value="Special">Special modes</option>
+      </select>
+    </div>
+  </div>
+  <div class="games" id="gameList"></div>
+</section>
+
+<section id="play" class="hidden">
+  <div class="panel arena">
+    <button class="smallbtn" onclick="showPage('games')">← Back to games</button>
+    <h2 id="gameTitle">1 Second CPS</h2>
+    <p id="gameDescription" style="color:var(--muted)">Click as fast as you can!</p>
+    <div class="stats">
+      <div class="stat"><small>CLICKS</small><strong id="clicks">0</strong></div>
+      <div class="stat"><small>TIME</small><strong id="timer">0.0</strong></div>
+      <div class="stat"><small>LIVE CPS</small><strong id="liveCps">0.0</strong></div>
+      <div class="stat"><small>TARGET</small><strong id="target">—</strong></div>
+    </div>
+    <button class="clickarea" id="clickArea" onclick="handleClick()">
+      PRESS START TO PLAY
+    </button>
+    <div id="result"></div>
+    <button class="primary" id="startBtn" onclick="startGame()">START CHALLENGE</button>
+    <p style="color:var(--muted)">Mouse • Touch • Spacebar</p>
+  </div>
+</section>
+
+<section id="stats" class="hidden">
+  <div class="hero"><h1>YOUR STATISTICS</h1></div>
+  <div class="panel">
+    <h2>📊 Player Records</h2>
+    <p>Total clicks: <strong id="statsClicks">0</strong></p>
+    <p>Best CPS: <strong id="statsBest">0</strong></p>
+    <p>Completed challenges: <strong id="completed">0</strong></p>
+    <h2>🏅 Personal Bests</h2>
+    <div id="records"></div>
+    <button class="smallbtn" onclick="resetRecords()">Reset all local records</button>
+  </div>
+</section>
+</main>
+<footer>⚡ CPS CHAMPION • TRAIN HARD • CLICK FASTER ⚡</footer>
+
+<script>
+const games = [
+ ["1 Second CPS","Time",1],["2 Second CPS","Time",2],
+ ["5 Second CPS","Time",5],["10 Second CPS","Time",10],
+ ["15 Second CPS","Time",15],["30 Second CPS","Time",30],
+ ["60 Second CPS","Time",60],["100 Second CPS","Time",100],
+ ["2x Speed Test","Time",2],["5x Speed Test","Time",5],
+ ["Left-Hand CPS","Skill",10],["Right-Hand CPS","Skill",10],
+ ["Alternating Hands","Skill",10],["Double Click Test","Skill",10],
+ ["Triple Click Test","Skill",10],["Butterfly Clicking","Skill",10],
+ ["Jitter Clicking","Skill",10],["Drag Clicking","Skill",10],
+ ["Spacebar Clicking","Skill",10],["Mouse Clicking","Skill",10],
+ ["30-Second Sprint","Special",30],["60-Second Endurance","Special",60],
+ ["100-Click Challenge","Target",100],["250-Click Challenge","Target",250],
+ ["500-Click Challenge","Target",500],["1000-Click Challenge","Target",1000],
+ ["Accuracy Challenge","Skill",15],["Rhythm Clicking","Skill",15],
+ ["Precision Clicking","Skill",15],["Burst Clicking","Skill",5],
+ ["Random Timer","Special",8],["Reaction Click","Special",10],
+ ["Sudden Death","Special",10],["Beat the Record","Special",10],
+ ["Personal Best","Special",15],["Consistency Test","Skill",20],
+ ["No-Mistake Challenge","Skill",15],["10-Round Tournament","Special",10],
+ ["Daily CPS Challenge","Special",15],["Ultimate CPS Test","Special",60]
+].map((g,i)=>({id:i,name:g[0],category:g[1],value:g[2]}));
+
+let player=localStorage.getItem("cps_name")||"Champion";
+let xp=Number(localStorage.getItem("cps_xp")||0);
+let total=Number(localStorage.getItem("cps_total")||0);
+let completed=Number(localStorage.getItem("cps_completed")||0);
+let records=JSON.parse(localStorage.getItem("cps_records")||"{}");
+let best=Number(localStorage.getItem("cps_best")||0);
+let current=null, clicks=0, started=false, startAt=0, endAt=0;
+let interval=null, duration=0, targetMode=false;
+
+function saveData(){
+ localStorage.setItem("cps_name",player);
+ localStorage.setItem("cps_xp",xp);
+ localStorage.setItem("cps_total",total);
+ localStorage.setItem("cps_completed",completed);
+ localStorage.setItem("cps_records",JSON.stringify(records));
+ localStorage.setItem("cps_best",best);
+}
+function saveName(){
+ const n=document.getElementById("playerName").value.trim();
+ if(n){player=n;saveData();updateUI();}
+}
+function updateUI(){
+ document.getElementById("welcome").textContent="Welcome, "+player+"!";
+ document.getElementById("best").textContent=best.toFixed(2);
+ document.getElementById("total").textContent=total;
+ document.getElementById("level").textContent=Math.floor(xp/100)+1;
+ document.getElementById("xp").textContent=xp;
+ document.getElementById("achievement").textContent=completed===0?"Complete your first challenge!":completed+" challenges completed!";
+ document.getElementById("xpbar").style.width=(xp%100)+"%";
+ document.getElementById("statsClicks").textContent=total;
+ document.getElementById("statsBest").textContent=best.toFixed(2);
+ document.getElementById("completed").textContent=completed;
+ document.getElementById("records").innerHTML=Object.entries(records).map(([id,r])=>"<p>"+games[id].name+": <b>"+r.toFixed(2)+" CPS</b></p>").join("")||"No records yet.";
+}
+function showPage(page){
+ document.querySelectorAll("main>section").forEach(s=>s.classList.add("hidden"));
+ document.getElementById(page).classList.remove("hidden");
+ if(page==="stats")updateUI();
+ window.scrollTo(0,0);
+}
+function renderGames(){
+ const q=document.getElementById("search").value.toLowerCase();
+ const c=document.getElementById("category").value;
+ document.getElementById("gameList").innerHTML=games.filter(g=>
+ g.name.toLowerCase().includes(q)&&(c==="all"||g.category===c)
+ ).map(g=>`<button class="game" onclick="selectGame(${g.id})">
+ <b>${String(g.id+1).padStart(2,"0")} • ${g.name}</b>
+ <small>${g.category} challenge ${records[g.id]?" • PB: "+records[g.id].toFixed(2)+" CPS":""}</small>
+ </button>`).join("");
+}
+function selectGame(id){
+ current=games[id];
+ targetMode=current.category==="Target";
+ duration=targetMode?0:current.value;
+ if(current.name==="Random Timer")duration=5+Math.floor(Math.random()*16);
+ clicks=0;started=false;
+ document.getElementById("gameTitle").textContent=current.name;
+ document.getElementById("gameDescription").textContent=targetMode?"Reach the target with as few mistakes as possible.":"Click as fast as you can!";
+ document.getElementById("target").textContent=targetMode?current.value:"—";
+ document.getElementById("clicks").textContent="0";
+ document.getElementById("timer").textContent=targetMode?"0":duration.toFixed(1);
+ document.getElementById("liveCps").textContent="0.0";
+ document.getElementById("result").textContent="";
+ document.getElementById("clickArea").disabled=true;
+ document.getElementById("clickArea").textContent="PRESS START TO PLAY";
+ document.getElementById("startBtn").textContent="START CHALLENGE";
+ showPage("play");
+}
+function startGame(){
+ clearInterval(interval);
+ clicks=0;started=true;startAt=performance.now();
+ endAt=startAt+(targetMode?Infinity:duration*1000);
+ document.getElementById("clicks").textContent="0";
+ document.getElementById("result").textContent="";
+ document.getElementById("clickArea").disabled=false;
+ document.getElementById("clickArea").textContent="CLICK HERE!";
+ document.getElementById("startBtn").textContent="RESTART";
+ if(targetMode)document.getElementById("timer").textContent="GO!";
+ interval=setInterval(updateTimer,40);
+}
+function updateTimer(){
+ if(!started)return;
+ const now=performance.now();
+ const elapsed=(now-startAt)/1000;
+ const remaining=Math.max(0,(endAt-now)/1000);
+ document.getElementById("timer").textContent=targetMode?elapsed.toFixed(1):remaining.toFixed(1);
+ document.getElementById("liveCps").textContent=(clicks/Math.max(.01,elapsed)).toFixed(2);
+ if(!targetMode&&now>=endAt)finishGame();
+}
+function handleClick(){
+ if(!started||!current)return;
+ clicks++;total++;
+ document.getElementById("clicks").textContent=clicks;
+ if(targetMode&&clicks>=current.value)finishGame();
+}
+function finishGame(){
+ if(!started)return;
+ started=false;clearInterval(interval);
+ const elapsed=(performance.now()-startAt)/1000;
+ const cps=clicks/Math.max(.01,elapsed);
+ const old=Number(records[current.id]||0);
+ if(cps>old)records[current.id]=cps;
+ if(cps>best)best=cps;
+ xp+=Math.max(5,Math.round(clicks/2));
+ completed++;
+ saveData();updateUI();renderGames();
+ document.getElementById("clickArea").disabled=true;
+ document.getElementById("clickArea").textContent="CHALLENGE COMPLETE!";
+ document.getElementById("timer").textContent=elapsed.toFixed(2);
+ document.getElementById("liveCps").textContent=cps.toFixed(2);
+ document.getElementById("result").textContent=
+ "🏆 "+cps.toFixed(2)+" CPS • "+clicks+" clicks!";
+ document.getElementById("startBtn").textContent="PLAY AGAIN";
+}
+document.addEventListener("keydown",e=>{
+ if(e.code==="Space"&&!document.getElementById("play").classList.contains("hidden")){
+ e.preventDefault();handleClick();
+ }
+});
+function resetRecords(){
+ if(confirm("Delete all saved CPS records and progress?")){
+ localStorage.removeItem("cps_records");
+ localStorage.removeItem("cps_best");
+ localStorage.removeItem("cps_total");
+ localStorage.removeItem("cps_completed");
+ localStorage.removeItem("cps_xp");
+ location.reload();
+ }
+}
+document.getElementById("playerName").value=player;
+renderGames();updateUI();showPage("home");
+</script>
+</body>
+</html>
